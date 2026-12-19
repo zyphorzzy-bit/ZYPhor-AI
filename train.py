@@ -1,105 +1,73 @@
-
 import json
 import torch
 import torch.nn as nn
-
-from model import ZYPhorAI
+from model import ZYPhorTransformer
 from tokenizer import ZYPhorTokenizer
 
+with open("config.json", "r", encoding="utf-8") as f:
+    config = json.load(f)
 
-def main():
-    torch.manual_seed(42)
+torch.manual_seed(config["seed"])
 
-    with open("config.json", encoding="utf-8") as f:
-        config = json.load(f)
+device = "cuda" if torch.cuda.is_available() else "cpu"
+print("Dispositivo:", device)
 
-    with open("data.txt", encoding="utf-8") as f:
-        text = f.read()
+tokenizer = ZYPhorTokenizer()
 
-    tokenizer = ZYPhorTokenizer()
-    tokens = torch.tensor(tokenizer.encode(text), dtype=torch.long)
+with open("data.txt", "r", encoding="utf-8") as f:
+    text = f.read()
 
-    context = config["context_length"]
+tokens = torch.tensor(tokenizer.encode(text), dtype=torch.long)
 
-    if len(tokens) <= context:
-        raise ValueError(
-            "Adicione mais texto ao data.txt para treinar."
-        )
+context = config["context_length"]
 
-    model = ZYPhorAI(
-        vocab_size=config["vocab_size"],
-        embedding_dim=config["embedding_dim"],
-        num_layers=config["num_layers"],
-        num_heads=config["num_heads"],
-        context_length=context,
-        dropout=config["dropout"]
-    )
+if len(tokens) <= context:
+    raise ValueError("Base de treinamento pequena demais.")
 
-    optimizer = torch.optim.AdamW(
-        model.parameters(),
-        lr=config["learning_rate"]
-    )
+model = ZYPhorTransformer(config).to(device)
+optimizer = torch.optim.AdamW(
+    model.parameters(),
+    lr=config["learning_rate"]
+)
+criterion = nn.CrossEntropyLoss()
 
-    criterion = nn.CrossEntropyLoss()
+steps_per_epoch = 100
+epochs = config["epochs"]
 
-    batch_size = config["batch_size"]
-    steps_per_epoch = 20
-
+for epoch in range(epochs):
     model.train()
+    total_loss = 0
 
-    for epoch in range(config["epochs"]):
-        total_loss = 0
+    for step in range(steps_per_epoch):
+        start = torch.randint(0, len(tokens) - context - 1, (1,)).item()
 
-        for step in range(steps_per_epoch):
-            starts = torch.randint(
-                0,
-                len(tokens) - context,
-                (batch_size,)
-            )
+        x = tokens[start:start + context].unsqueeze(0).to(device)
+        y = tokens[start + 1:start + context + 1].unsqueeze(0).to(device)
 
-            inputs = torch.stack([
-                tokens[start:start + context]
-                for start in starts
-            ])
+        optimizer.zero_grad()
 
-            targets = torch.stack([
-                tokens[start + 1:start + context + 1]
-                for start in starts
-            ])
-
-            optimizer.zero_grad()
-
-            outputs = model(inputs)
-
-            loss = criterion(
-                outputs.reshape(-1, config["vocab_size"]),
-                targets.reshape(-1)
-            )
-
-            loss.backward()
-
-            torch.nn.utils.clip_grad_norm_(
-                model.parameters(), 1.0
-            )
-
-            optimizer.step()
-
-            total_loss += loss.item()
-
-        average_loss = total_loss / steps_per_epoch
-
-        print(
-            f"Época {epoch + 1}/{config['epochs']} "
-            f"| Perda: {average_loss:.4f}"
+        output = model(x)
+        loss = criterion(
+            output.reshape(-1, config["vocab_size"]),
+            y.reshape(-1)
         )
 
-    torch.save({
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        optimizer.step()
+
+        total_loss += loss.item()
+
+    average_loss = total_loss / steps_per_epoch
+    print(f"Época {epoch + 1}/{epochs} - Loss: {average_loss:.4f}")
+
+torch.save(
+    {
         "model_state_dict": model.state_dict(),
         "config": config
-    }, "zyphor_model.pt")
+    },
+    "zyphor_model.pt"
+)
 
-    print("Treinamento concluído!")
-
-
-if __name__ == "__main__":
-    main()
+print("Treinamento concluído!")
+print("Modelo salvo em zyphor_model.pt")
