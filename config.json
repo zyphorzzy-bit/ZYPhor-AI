@@ -1,0 +1,16 @@
+
+{
+  "name": "ZYPhor AI",
+  "version": "0.1.0",
+  "model_type": "transformer",
+  "vocab_size": 4096,
+  "context_length": 256,
+  "embedding_dim": 128,
+  "num_layers": 4,
+  "num_heads": 4,
+  "dropout": 0.1,
+  "learning_rate": 0.0003,
+  "batch_size": 8,
+  "epochs": 10,
+  "seed": 42
+}
