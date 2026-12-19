@@ -3,7 +3,7 @@
   "name": "ZYPhor AI",
   "version": "0.1.0",
   "model_type": "transformer",
-  "vocab_size": 4096,
+  "vocab_size": 256,
   "context_length": 256,
   "embedding_dim": 128,
   "num_layers": 4,
