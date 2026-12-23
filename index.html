@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090d12">
+  <title>ZYPhor AI</title>
+  <style>
+    :root{color-scheme:dark;--bg:#090d12;--panel:#101820;--cyan:#28d7e8;--muted:#91a0ad}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 15%,#12303a 0,#090d12 48%);color:#f4f8fa;font-family:Inter,system-ui,Arial,sans-serif;display:grid;place-items:center;padding:24px}
+    .wrap{width:min(100%,520px);text-align:center}
+    .brand{font-weight:800;letter-spacing:.16em;font-size:14px;color:var(--cyan)}
+    .panel{margin-top:22px;padding:34px 26px;border:1px solid #20323b;border-radius:22px;background:rgba(16,24,32,.94);box-shadow:0 22px 80px #0008}
+    .symbol{width:58px;height:58px;margin:0 auto 20px;border:1px solid #28616a;border-radius:18px;display:grid;place-items:center;color:var(--cyan);font-size:26px;background:#10262d}
+    h1{font-size:clamp(28px,7vw,38px);margin:0 0 12px}
+    p{color:var(--muted);line-height:1.6;margin:0 auto 24px;max-width:390px}
+    button{border:0;border-radius:12px;background:var(--cyan);color:#061116;font-weight:800;font-size:15px;padding:15px 24px;width:100%;cursor:pointer;transition:transform .15s,filter .15s}
+    button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+    button:focus-visible{outline:3px solid white;outline-offset:4px}
+    .status{display:none;margin-top:18px;padding:13px;border-radius:10px;background:#102b27;color:#9bf3d5;font-size:14px}
+    .foot{margin-top:18px;color:#62717d;font-size:12px}
+    #chat{display:none;text-align:left}
+    .chatbox{padding:16px;border:1px solid #263943;border-radius:12px;background:#0b1218;color:#aebbc4;line-height:1.5}
+    .note{font-size:12px;margin:14px 0 0;color:#72818d}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="brand">ZYPhor AI</div>
+    <section class="panel" id="gate">
+      <div class="symbol">Z</div>
+      <h1>Verificação de acesso</h1>
+      <p>Clique no botão abaixo para confirmar que deseja entrar na ZYPhor AI.</p>
+      <button id="verify" type="button">Verificar acesso</button>
+      <div class="status" id="status" role="status" aria-live="polite">Confirmação concluída. Entrada liberada.</div>
+      <div class="foot">ZYPhor AI · Projeto independente</div>
+    </section>
+    <section class="panel" id="chat">
+      <div class="symbol">Z</div>
+      <h1>Bem-vindo à ZYPhor AI</h1>
+      <div class="chatbox">A interface do chat será conectada ao serviço de inferência do modelo nesta etapa do projeto.</div>
+      <p class="note">Esta confirmação por botão é apenas uma etapa de entrada. Ela não é um CAPTCHA nem impede bots; uma verificação real exige validação no servidor.</p>
+    </section>
+  </main>
+  <script>
+    const verifyButton = document.getElementById("verify");
+    verifyButton.addEventListener("click", function () {
+      document.getElementById("status").style.display = "block";
+      verifyButton.disabled = true;
+      verifyButton.textContent = "Acesso confirmado";
+      window.setTimeout(function () {
+        document.getElementById("gate").style.display = "none";
+        document.getElementById("chat").style.display = "block";
+      }, 450);
+    });
+  </script>
+</body>
+</html>
